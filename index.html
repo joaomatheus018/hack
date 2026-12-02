@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GHOST // Simulador de Hacker</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="theme-default fx-particles">
+  <!-- Background Digital Particles Canvas -->
+  <canvas id="bg-particles" aria-hidden="true"></canvas>
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== 1. START / BOOT SCREEN ==================== -->
+  <section id="start-screen" class="screen active">
+    <div class="start-container">
+      <div class="ghost-logo-wrap">
+        <div class="ghost-emblem" aria-hidden="true">
+          <svg viewBox="0 0 100 100" class="ghost-svg">
+            <polygon points="50,6 92,28 92,72 50,94 8,72 8,28" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <polygon points="50,18 80,34 80,66 50,82 20,66 20,34" fill="none" stroke="var(--neon-cyan)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="38" cy="48" r="5" fill="var(--neon-green)"/>
+            <circle cx="62" cy="48" r="5" fill="var(--neon-green)"/>
+            <path d="M35 64 L50 70 L65 64" fill="none" stroke="var(--neon-purple)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="ghost-title" data-text="GHOST">GHOST</h1>
+        <p class="ghost-subtitle">SIMULADOR DE INVASÃO CIBERNÉTICA // v2.4.0</p>
+      </div>
+
+      <!-- Terminal Boot Animation -->
+      <div class="boot-terminal" id="boot-terminal">
+        <div class="boot-terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="boot-title">ghost_kernel_init.sh</span>
+        </div>
+        <div class="boot-terminal-body" id="boot-log"></div>
+      </div>
+
+      <!-- Start Menu Buttons -->
+      <div class="start-actions" id="start-actions">
+        <button id="btn-new-sim" class="cyber-btn primary">
+          <span class="btn-icon">▶</span> INICIAR SIMULAÇÃO
+        </button>
+        <button id="btn-continue-sim" class="cyber-btn secondary" disabled>
+          <span class="btn-icon">⟳</span> CONTINUAR
+        </button>
+        <div class="start-secondary-row">
+          <button id="btn-start-settings" class="cyber-btn ghost">
+            <span class="btn-icon">⚙</span> CONFIGURAÇÕES
+          </button>
+          <button id="btn-start-about" class="cyber-btn ghost">
+            <span class="btn-icon">ℹ</span> SOBRE O JOGO
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN OS DESKTOP ==================== -->
+  <section id="desktop-screen" class="screen">
+    <!-- Top OS Status Bar -->
+    <header class="os-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-home" class="topbar-logo" title="Voltar à tela inicial">
+          <span class="logo-dot"></span> GHOST<span class="dim">_OS</span>
+        </button>
+        <div class="connection-pill" id="connection-indicator" title="Conexão criptografada simulada">
+          <span class="pulse-dot"></span>
+          <span class="conn-text">VPN: NÓ FANTASMA [10.42.0.99]</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="hud-stat" title="Nível Atual">
+          <span class="hud-label">LVL</span>
+          <span class="hud-val" id="hud-level">1</span>
+        </div>
+        <div class="hud-xp-wrap" title="Experiência">
+          <div class="hud-xp-labels">
+            <span>XP</span>
+            <span id="hud-xp-text">0 / 100</span>
+          </div>
+          <div class="xp-bar">
+            <div class="xp-fill" id="hud-xp-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="hud-stat credits" title="Créditos Virtuais">
+          <span class="hud-label">₵</span>
+          <span class="hud-val" id="hud-credits">100</span>
+        </div>
+        <div class="hud-stat rep" title="Reputação">
+          <span class="hud-label">REP</span>
+          <span class="hud-val" id="hud-rep">0</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-toggle-sound" class="icon-btn" title="Ativar/Desativar Som">🔊</button>
+        <button id="btn-open-settings" class="icon-btn" title="Configurações">⚙</button>
+        <div class="player-badge" id="player-badge" title="Perfil do Hacker">
+          <span class="player-avatar-mini" id="hud-avatar">◈</span>
+          <span class="player-name-mini" id="hud-name">Operador</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="os-workspace">
+      <!-- Left Sidebar / App Launcher & Player Summary -->
+      <aside class="os-sidebar">
+        <div class="panel-card profile-card">
+          <div class="profile-header">
+            <div class="avatar-frame" id="profile-avatar">◈</div>
+            <div class="profile-info">
+              <h2 id="profile-name">Operador</h2>
+              <span class="rank-badge" id="profile-rank">Iniciante // Script Kiddie</span>
+            </div>
+          </div>
+          <div class="profile-metrics">
+            <div class="metric-item">
+              <span class="metric-label">Missões</span>
+              <span class="metric-val" id="profile-missions">0 / 10</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Dicas Extras</span>
+              <span class="metric-val" id="profile-hints">2</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Capítulo</span>
+              <span class="metric-val" id="profile-chapter">Cap. 1</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="app-dock" aria-label="Aplicativos do Sistema">
+          <button class="dock-btn active" data-window="win-missions">
+            <span class="dock-icon">🎯</span>
+            <span class="dock-label">Missões</span>
+          </button>
+          <button class="dock-btn" data-window="win-terminal">
+            <span class="dock-icon">⌨</span>
+            <span class="dock-label">Terminal</span>
+          </button>
+          <button class="dock-btn" data-window="win-story">
+            <span class="dock-icon">📖</span>
+            <span class="dock-label">História</span>
+          </button>
+          <button class="dock-btn" data-window="win-files">
+            <span class="dock-icon">📁</span>
+            <span class="dock-label">Arquivos</span>
+          </button>
+          <button class="dock-btn" data-window="win-skills">
+            <span class="dock-icon">🧬</span>
+            <span class="dock-label">Habilidades</span>
+          </button>
+          <button class="dock-btn" data-window="win-shop">
+            <span class="dock-icon">🛒</span>
+            <span class="dock-label">Loja</span>
+          </button>
+          <button class="dock-btn" data-window="win-ranking">
+            <span class="dock-icon">🏆</span>
+            <span class="dock-label">Conquistas &amp; Rank</span>
+          </button>
+        </nav>
+
+        <!-- Recent Activity Log -->
+        <div class="panel-card activity-card">
+          <div class="card-header">
+            <h3>ATIVIDADES RECENTES</h3>
+          </div>
+          <ul class="activity-list" id="activity-list"></ul>
+        </div>
+      </aside>
+
+      <!-- Desktop Windows Area -->
+      <section class="windows-stage" id="windows-stage">
+        <!-- WINDOW: MISSIONS -->
+        <div class="os-window active" id="win-missions">
+          <div class="window-header">
+            <div class="window-title"><span>🎯</span> CENTRAL DE MISSÕES // CONTRATOS ATIVOS</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-missions" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body">
+            <div class="missions-toolbar">
+              <div class="filter-pills">
+                <button class="filter-pill active" data-filter="all">Todas</button>
+                <button class="filter-pill" data-filter="available">Disponíveis</button>
+                <button class="filter-pill" data-filter="completed">Concluídas</button>
+              </div>
+              <div class="missions-progress-text" id="missions-progress-text">0 de 10 concluídas</div>
+            </div>
+            <div class="missions-grid" id="missions-grid"></div>
+          </div>
+        </div>
+
+        <!-- WINDOW: MINIGAME ARENA (Opens when a mission starts) -->
+        <div class="os-window" id="win-minigame">
+          <div class="window-header">
+            <div class="window-title" id="mg-window-title"><span>⚡</span> INVASÃO EM ANDAMENTO</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-minigame" title="Abortar/Fechar">✕</button>
+            </div>
+          </div>
+          <div class="window-body" id="mg-body"></div>
+        </div>
+
+        <!-- WINDOW: VIRTUAL TERMINAL -->
+        <div class="os-window" id="win-terminal">
+          <div class="window-header">
+            <div class="window-title"><span>⌨</span> TERMINAL VIRTUAL // GHOST_SHELL</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-terminal" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body terminal-window-body">
+            <div class="terminal-output" id="terminal-output"></div>
+            <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+              <span class="terminal-prompt" id="terminal-prompt">ghost@node:~$</span>
+              <input
+                type="text"
+                id="terminal-input"
+                class="terminal-input"
+                placeholder="Digite um comando (ex: help, scan, status)..."
+                spellcheck="false"
+              />
+              <button type="submit" class="cyber-btn small">EXEC</button>
+            </form>
+            <div class="terminal-quick-cmds">
+              <button type="button" class="quick-cmd" data-cmd="help">help</button>
+              <button type="button" class="quick-cmd" data-cmd="scan">scan</button>
+              <button type="button" class="quick-cmd" data-cmd="status">status</button>
+              <button type="button" class="quick-cmd" data-cmd="ls">ls</button>
+              <button type="button" class="quick-cmd" data-cmd="clear">clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- WINDOW: STORY / CHAPTERS -->
+        <div class="os-window" id="win-story">
+          <div class="window-header">
+            <div class="window-title"><span>📖</span> CRÔNICAS DA REDE // PROTOCOLO ORACLE</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-story" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body" id="story-body"></div>
+        </div>
+
+        <!-- WINDOW: FILES -->
+        <div class="os-window" id="win-files">
+          <div class="window-header">
+            <div class="window-title"><span>📁</span> ARQUIVOS CONFIDENCIAIS // BLACK VEIL</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-files" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body files-layout">
+            <div class="files-list" id="files-list"></div>
+            <div class="file-viewer" id="file-viewer">
+              <div class="empty-state">Selecione um arquivo para inspecionar seu conteúdo.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WINDOW: SKILLS -->
+        <div class="os-window" id="win-skills">
+          <div class="window-header">
+            <div class="window-title"><span>🧬</span> ÁRVORE DE HABILIDADES</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-skills" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body" id="skills-body"></div>
+        </div>
+
+        <!-- WINDOW: SHOP -->
+        <div class="os-window" id="win-shop">
+          <div class="window-header">
+            <div class="window-title"><span>🛒</span> MERCADO CLANDESTINO // BLACK MARKET</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-shop" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body" id="shop-body"></div>
+        </div>
+
+        <!-- WINDOW: ACHIEVEMENTS & RANKING -->
+        <div class="os-window" id="win-ranking">
+          <div class="window-header">
+            <div class="window-title"><span>🏆</span> CONQUISTAS &amp; RANKING LOCAL</div>
+            <div class="window-controls">
+              <button class="win-close" data-close="win-ranking" title="Fechar janela">✕</button>
+            </div>
+          </div>
+          <div class="window-body" id="ranking-body"></div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ==================== 3. MODALS ==================== -->
+  <!-- New Player Name Modal -->
+  <div id="modal-new-player" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>INICIALIZAR IDENTIDADE</h3>
+        <button class="modal-close" data-close-modal="modal-new-player">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Você recebeu uma transmissão anônima criptografada. Antes de acessar a rede fantasma, defina seu codinome de hacker:
+        </p>
+        <label class="input-label" for="input-player-name">CODINOME</label>
+        <input type="text" id="input-player-name" class="cyber-input" maxlength="18" placeholder="Ex: CipherZero" value="GhostOperative" />
+        <div class="modal-actions">
+          <button id="btn-confirm-new-player" class="cyber-btn primary">CONECTAR À REDE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>CONFIGURAÇÕES DO SISTEMA</h3>
+        <button class="modal-close" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <strong>Codinome do Operador</strong>
+            <p class="setting-sub">Altere seu nome exibido no painel e ranking.</p>
+          </div>
+          <div class="setting-inline">
+            <input type="text" id="setting-player-name" class="cyber-input small" maxlength="18" />
+            <button id="btn-save-name" class="cyber-btn small">SALVAR</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Efeitos Sonoros (Sintetizador)</strong>
+            <p class="setting-sub">Sons de teclado, notificações e alertas de missão.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-sound" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Partículas Digitais</strong>
+            <p class="setting-sub">Animação de rede neural ao fundo.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-particles" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Efeito Scanline CRT</strong>
+            <p class="setting-sub">Linhas sutis estilo monitor retro-futurista.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-scanlines" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <hr class="cyber-divider" />
+
+        <div class="setting-row danger-zone">
+          <div>
+            <strong>Reiniciar Progresso</strong>
+            <p class="setting-sub">Apaga todos os dados salvos no navegador (missões, créditos, itens).</p>
+          </div>
+          <button id="btn-reset-progress" class="cyber-btn danger small">REINICIAR TUDO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-confirm-reset" class="modal-backdrop">
+    <div class="modal-box small">
+      <div class="modal-header">
+        <h3>CONFIRMAR REINICIALIZAÇÃO</h3>
+        <button class="modal-close" data-close-modal="modal-confirm-reset">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc warning-text">
+          Tem certeza absoluta? Todo o seu progresso, XP, créditos, arquivos desbloqueados e escolhas da história serão apagados permanentemente.
+        </p>
+        <div class="modal-actions">
+          <button class="cyber-btn ghost" data-close-modal="modal-confirm-reset">CANCELAR</button>
+          <button id="btn-confirm-reset" class="cyber-btn danger">SIM, APAGAR TUDO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="modal-about" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>SOBRE O PROJETO GHOST</h3>
+        <button class="modal-close" data-close-modal="modal-about">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          <strong>GHOST</strong> é um simulador educacional e fictício de hacking com estética cyberpunk. Todos os servidores, senhas, comandos e organizações (como a <em>BLACK VEIL</em> e a IA <em>ORACLE</em>) existem apenas dentro do universo do jogo.
+        </p>
+        <ul class="about-list">
+          <li><strong>10 Missões Jogáveis:</strong> Quebra de senhas, cifras, labirintos de firewall, sequências de memória e invasões via terminal.</li>
+          <li><strong>Narrativa Interativa:</strong> 4 capítulos com escolhas que alteram sua reputação e desbloqueiam múltiplos finais.</li>
+          <li><strong>Progressão &amp; Loja:</strong> Árvore de habilidades, temas de terminal, avatares e salvamento automático local.</li>
+          <li><strong>Segurança:</strong> 100% client-side. Nenhuma conexão externa ou comando real do sistema é executado.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
